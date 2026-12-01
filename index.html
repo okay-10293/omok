@@ -217,6 +217,14 @@ button,input{cursor:pointer;font-family:'Pretendard',-apple-system,sans-serif;}
 .mic-stats span{font-size:11px;color:var(--text3);}
 .mic-bar{height:7px;border-radius:99px;background:var(--bg2);margin-top:10px;overflow:hidden;}
 .mic-bar i{display:block;height:100%;background:var(--accent);border-radius:99px;}
+.rank-badge{display:inline-block;font-size:10px;font-weight:800;color:#fff;padding:1px 7px;border-radius:99px;margin-left:5px;vertical-align:middle;line-height:1.5;}
+.rank-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.rank-row .rank-name{font-size:18px;font-weight:800;}
+.rank-row .rank-pts{font-size:12px;color:var(--text3);}
+.rank-bar-label{display:flex;justify-content:space-between;font-size:10.5px;color:var(--text3);margin-top:4px;}
+.rp-toast{position:fixed;left:50%;top:22px;transform:translate(-50%,-30px);background:rgba(30,30,30,0.92);color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;font-weight:700;z-index:99999;opacity:0;transition:all .35s;pointer-events:none;white-space:nowrap;}
+.rp-toast.show{opacity:1;transform:translate(-50%,0);}
+.rp-toast.up b{color:#6ee7a0;}.rp-toast.down b{color:#ff8f8f;}
 
 .menu-card-badge{position:absolute;top:-5px;right:-5px;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px;}
 .play-mode-row{display:flex;gap:8px;}
@@ -2155,7 +2163,9 @@ function renderMenuCards(){
       const u=currentUserData;
       if(!u||u.isGuest){st.innerHTML='<h4>내 전적</h4><div class="mic-desc">로그인하면 전적이 기록돼요. 위쪽 프로필을 눌러 로그인해보세요.</div>';return;}
       const w=u.wins||0,l=u.losses||0,n=w+l,r=n?Math.round(w/n*100):0;
-      st.innerHTML='<h4>내 전적</h4><div class="mic-stats"><div><b>'+n+'</b><span>전체</span></div><div><b>'+w+'</b><span>승</span></div><div><b>'+l+'</b><span>패</span></div><div><b>'+r+'%</b><span>승률</span></div></div><div class="mic-bar"><i style="width:'+r+'%"></i></div>';
+      const rk=rankInfo(u.rp);
+      const rkHtml='<h4>내 랭크</h4><div class="rank-row"><div class="rank-name" style="color:'+rk.color+'">'+rk.name+'</div><div class="rank-pts">'+rk.rp+' RP</div></div><div class="mic-bar" style="margin-top:0"><i style="width:'+rk.pct+'%;background:'+rk.color+'"></i></div><div class="rank-bar-label"><span>'+rk.into+' / '+RANK_STEP+'</span><span>'+(rk.isMax?'최고 티어':'다음: '+rk.next)+'</span></div><div style="height:14px"></div>';
+      st.innerHTML=rkHtml+'<h4>내 전적</h4><div class="mic-stats"><div><b>'+n+'</b><span>전체</span></div><div><b>'+w+'</b><span>승</span></div><div><b>'+l+'</b><span>패</span></div><div><b>'+r+'%</b><span>승률</span></div></div><div class="mic-bar"><i style="width:'+r+'%"></i></div>';
     }
   }catch(e){}
 }
@@ -2164,7 +2174,7 @@ function showMenuWithUser(){
   const nick=currentUserData.nickname||'?';
   document.getElementById('menuAvatar').textContent=nick.charAt(0).toUpperCase();
   document.getElementById('menuNickname').textContent=nick;
-  document.getElementById('menuRecord').textContent=`승 ${currentUserData.wins||0} / 패 ${currentUserData.losses||0}`;
+  document.getElementById('menuRecord').innerHTML=(currentUserData.isGuest?'':rankBadgeHtml(currentUserData.rp))+' 승 '+(currentUserData.wins||0)+' / 패 '+(currentUserData.losses||0);
   renderMenuCards();
   // 설정 페이지 정보 채우기
   const sn=document.getElementById('settingsNickname');if(sn)sn.textContent=nick;
@@ -2309,12 +2319,55 @@ async function changePassword(){
     msg.className='settings-msg ok';msg.textContent='비밀번호가 변경되었습니다.';
   }catch(e){msg.className='settings-msg err';msg.textContent=fbErrMsg(e.code);}
 }
+// ── Rank System ───────────────────────────────────────
+// 한 판당 28~32 RP 증감, 티어 간격 300 RP
+const RANK_STEP=300,RANK_MIN_GAIN=28,RANK_MAX_GAIN=32;
+const RANK_TIERS=[
+  {name:'브론즈',color:'#b0714a'},
+  {name:'실버',color:'#8d99a6'},
+  {name:'골드',color:'#e0a526'},
+  {name:'플래티넘',color:'#2fb5a8'},
+  {name:'다이아',color:'#3d8bfd'},
+  {name:'마스터',color:'#9b59d0'}
+];
+function rankInfo(rp){
+  rp=Math.max(0,Math.floor(rp||0));
+  const last=RANK_TIERS.length-1;
+  const idx=Math.min(Math.floor(rp/RANK_STEP),last);
+  const t=RANK_TIERS[idx];
+  const isMax=idx===last;
+  const into=rp-idx*RANK_STEP;
+  return {rp,idx,name:t.name,color:t.color,isMax,into,pct:isMax?100:Math.round(into/RANK_STEP*100),next:isMax?null:RANK_TIERS[idx+1].name};
+}
+function rankBadgeHtml(rp){const r=rankInfo(rp);return '<span class="rank-badge" style="background:'+r.color+'">'+r.name+'</span>';}
+function randRankDelta(){return RANK_MIN_GAIN+Math.floor(Math.random()*(RANK_MAX_GAIN-RANK_MIN_GAIN+1));}
+function showRpToast(delta,rp){
+  try{
+    const old=document.getElementById('rpToast');if(old)old.remove();
+    const el=document.createElement('div');el.id='rpToast';
+    const r=rankInfo(rp);
+    el.className='rp-toast '+(delta>=0?'up':'down');
+    el.innerHTML='<b>'+(delta>=0?'+':'')+delta+' RP</b> · '+r.name+' '+r.rp+'P';
+    document.body.appendChild(el);
+    requestAnimationFrame(()=>el.classList.add('show'));
+    setTimeout(()=>{el.classList.remove('show');setTimeout(()=>el.remove(),400);},2800);
+  }catch(e){}
+}
 async function recordResult(isWin){
   if(!currentUser||!currentUserData)return;
   const f=isWin?'wins':'losses';
   const v=(currentUserData[f]||0)+1;
   await db.ref('users/'+currentUser.uid+'/'+f).set(v);
   currentUserData[f]=v;
+  // 랭크 포인트 반영 (0 미만으로는 내려가지 않음)
+  try{
+    const before=currentUserData.rp||0;
+    const after=Math.max(0,before+(isWin?1:-1)*randRankDelta());
+    await db.ref('users/'+currentUser.uid+'/rp').set(after);
+    currentUserData.rp=after;
+    showRpToast(after-before,after);
+  }catch(e){console.warn('rank update failed',e);}
+  try{showMenuWithUser();}catch(e){}
 }
 
 // ── Friends System ────────────────────────────────────
@@ -2356,8 +2409,8 @@ async function loadFriendsList(){
       <div class="friend-item">
         <div class="friend-avatar">${(data.nickname||'?').charAt(0).toUpperCase()}</div>
         <div style="flex:1;min-width:0;">
-          <div class="friend-name">${escHtml(data.nickname||'?')}</div>
-          <div class="friend-record">승 ${data.wins||0} / 패 ${data.losses||0}</div>
+          <div class="friend-name">${escHtml(data.nickname||'?')}${rankBadgeHtml(data.rp)}</div>
+          <div class="friend-record">승 ${data.wins||0} / 패 ${data.losses||0} · ${data.rp||0} RP</div>
         </div>
         <div class="friend-actions">
           <button class="friend-btn primary" onclick="inviteFriendGame('${uid}','${escHtml(data.nickname||'?')}')">대전</button>
@@ -2438,8 +2491,8 @@ async function searchFriend(){
       <div class="friend-item">
         <div class="friend-avatar">${(udata.nickname||'?').charAt(0).toUpperCase()}</div>
         <div style="flex:1;min-width:0;">
-          <div class="friend-name">${escHtml(udata.nickname||'?')}</div>
-          <div class="friend-record">@${escHtml(q)} · 승 ${udata.wins||0} / 패 ${udata.losses||0}</div>
+          <div class="friend-name">${escHtml(udata.nickname||'?')}${rankBadgeHtml(udata.rp)}</div>
+          <div class="friend-record">@${escHtml(q)} · 승 ${udata.wins||0} / 패 ${udata.losses||0} · ${udata.rp||0} RP</div>
         </div>
         <div class="friend-actions">${actionBtn}</div>
       </div>`;
