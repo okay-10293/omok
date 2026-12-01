@@ -1298,7 +1298,7 @@ canvas#boardCanvas{display:block;touch-action:none;}
       <div class="online-section">
         <div class="lobby-refresh-row">
           <div class="online-section-title">열린 방 목록</div>
-          <button class="lobby-refresh-btn" onclick="loadLobbyRooms()">↻ 새로고침</button>
+          <button class="lobby-refresh-btn" onclick="loadLobbyRooms()"><svg class="ic" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>새로고침</button>
         </div>
         <div id="lobbyRoomList"><div class="lobby-empty">대기 중인 방을 불러오는 중...</div></div>
       </div>
@@ -1368,12 +1368,12 @@ canvas#boardCanvas{display:block;touch-action:none;}
             <div class="merge-slot" id="bms0" onclick="clickMergeSlot('black',0)">+</div>
             <div class="merge-slot" id="bms1" onclick="clickMergeSlot('black',1)">+</div>
           </div>
-          <button class="merge-btn" id="bMergeBtn" onclick="doMerge('black')" disabled>합성 ▶</button>
+          <button class="merge-btn" id="bMergeBtn" onclick="doMerge('black')" disabled>합성 <svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="currentColor" style="vertical-align:-1px;margin-left:3px"><path d="M7 4.5v15l12-7.5z"/></svg></button>
           <div class="merge-hint">같은 성급 카드 2장만 합성 가능</div>
           <button class="surrender-btn" id="bSurrenderBtn" onclick="confirmSurrender()" style="display:none;"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;"><path d="M5 3v18"/><path d="M5 4h11l-2 4 2 4H5"/></svg> 항복</button>
         </div>
         <div class="action-section">
-          <button class="action-btn use-card" id="bUseCardBtn" onclick="triggerUseCard()" style="display:none;">능력 사용 ▶</button>
+          <button class="action-btn use-card" id="bUseCardBtn" onclick="triggerUseCard()" style="display:none;">능력 사용 <svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="currentColor" style="vertical-align:-1px;margin-left:3px"><path d="M7 4.5v15l12-7.5z"/></svg></button>
           <button class="action-btn place-btn" id="bPlaceBtn" onclick="confirmPlace()" disabled style="display:none;">착수 확정</button>
         </div>
       </div>
@@ -1404,13 +1404,13 @@ canvas#boardCanvas{display:block;touch-action:none;}
       <div id="centerUseCardBtnWrap" style="display:none;width:100%;max-width:540px;">
         <button id="centerUseCardBtn" onclick="triggerUseCard()"
           style="width:100%;padding:12px;background:var(--accent);color:#fff;border:none;border-radius:9px;font-size:15px;font-weight:600;letter-spacing:1px;">
-          능력 사용 ▶
+          능력 사용 <svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="currentColor" style="vertical-align:-1px;margin-left:3px"><path d="M7 4.5v15l12-7.5z"/></svg>
         </button>
       </div>
       <div id="skillConfirmBtnWrap" style="display:none;width:100%;max-width:540px;gap:6px;flex-direction:column;">
         <button id="skillConfirmBtn" onclick="confirmSkill()"
           style="width:100%;padding:12px;background:var(--accent);color:#fff;border:none;border-radius:9px;font-size:15px;font-weight:600;letter-spacing:1px;">
-          ✦ 스킬 발동
+          <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" style="vertical-align:-2px;margin-right:4px"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>스킬 발동
         </button>
         <button id="skillCancelBtn" onclick="cancelSkill()"
           style="width:100%;padding:9px;background:var(--ui-bg);color:var(--text2);border:1.5px solid var(--border2);border-radius:9px;font-size:13px;font-weight:600;">
@@ -1446,12 +1446,12 @@ canvas#boardCanvas{display:block;touch-action:none;}
             <div class="merge-slot" id="wms0" onclick="clickMergeSlot('white',0)">+</div>
             <div class="merge-slot" id="wms1" onclick="clickMergeSlot('white',1)">+</div>
           </div>
-          <button class="merge-btn" id="wMergeBtn" onclick="doMerge('white')" disabled>합성 ▶</button>
+          <button class="merge-btn" id="wMergeBtn" onclick="doMerge('white')" disabled>합성 <svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="currentColor" style="vertical-align:-1px;margin-left:3px"><path d="M7 4.5v15l12-7.5z"/></svg></button>
           <div class="merge-hint">같은 성급 카드 2장만 합성 가능</div>
           <button class="surrender-btn" id="wSurrenderBtn" onclick="confirmSurrender()" style="display:none;"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;"><path d="M5 3v18"/><path d="M5 4h11l-2 4 2 4H5"/></svg> 항복</button>
         </div>
         <div class="action-section">
-          <button class="action-btn use-card" id="wUseCardBtn" onclick="triggerUseCard()" style="display:none;">능력 사용 ▶</button>
+          <button class="action-btn use-card" id="wUseCardBtn" onclick="triggerUseCard()" style="display:none;">능력 사용 <svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="currentColor" style="vertical-align:-1px;margin-left:3px"><path d="M7 4.5v15l12-7.5z"/></svg></button>
           <button class="action-btn place-btn" id="wPlaceBtn" onclick="confirmPlace()" disabled style="display:none;">착수 확정</button>
         </div>
       </div>
@@ -1572,11 +1572,11 @@ canvas#boardCanvas{display:block;touch-action:none;}
                   <div class="merge-slot" id="tutMs0">+</div>
                   <div class="merge-slot" id="tutMs1">+</div>
                 </div>
-                <button class="merge-btn" id="tutMergeBtn" disabled>합성 ▶</button>
+                <button class="merge-btn" id="tutMergeBtn" disabled>합성 <svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="currentColor" style="vertical-align:-1px;margin-left:3px"><path d="M7 4.5v15l12-7.5z"/></svg></button>
                 <div class="merge-hint">같은 성급 카드 2장만 합성 가능</div>
               </div>
               <div class="action-section">
-                <button class="action-btn use-card" id="tutUseCardBtn" style="display:none;">능력 사용 ▶</button>
+                <button class="action-btn use-card" id="tutUseCardBtn" style="display:none;">능력 사용 <svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="currentColor" style="vertical-align:-1px;margin-left:3px"><path d="M7 4.5v15l12-7.5z"/></svg></button>
                 <button class="action-btn place-btn" id="tutPlaceBtn" style="display:none;" disabled>착수 확정</button>
               </div>
             </div>
@@ -1644,7 +1644,7 @@ const CARDS_DEF=[
   {id:'s3_star',star:3,name:'3성 별',type:'별',tag:'특수',effect:'star3',desc:'3성의 별이다. 1성~5성 별을 모두 모으면 즉시 승리한다. 별 카드는 패 공개 효과에 면역이다. 부가효과: 별 카드를 사용하면 즉시 패 한 장을 추가로 뽑는다.',count:1},
   {id:'s4_1',star:4,name:'시간 역행',type:'특수',tag:'즉시',effect:'time_rewind',desc:'보드와 모든 효과를 2턴 전 상태로 되돌린다. 패와 카드 사용 횟수는 유지된다.',count:1},
   {id:'s4_2',star:4,name:'심판의 눈',type:'특수',tag:'즉시',effect:'judges_eye',desc:'상대 패에서 5성 카드를 제외한 모든 카드를 확인하고, 그 중 원하는 카드 한 장을 제거한다.',count:1},
-  {id:'s4_3',star:4,name:'대형 폭탄',type:'방해',tag:'지속',effect:'bomb_l',desc:'빈 칸에 대형 폭탄을 설치한다. 다음 내 턴 시작 시 해당 위치를 기준으로 3×3 범위 내 모든 돌이 제거된다.',count:1},
+  {id:'s4_3',star:4,name:'대형 폭탄',type:'방해',tag:'즉시',effect:'bomb_l',desc:'빈 칸을 지정한다. 즉시 해당 위치를 기준으로 3×3 범위 내 모든 돌이 제거된다.',count:1},
   {id:'s4_4',star:4,name:'영역 전환',type:'특수',tag:'즉시',effect:'area_swap',desc:'2×2 구역 두 곳을 선택해 두 구역의 내용을 서로 맞바꾼다.',count:1},
   {id:'s4_5',star:4,name:'공허',type:'방해',tag:'지속',effect:'void_zone',desc:'3×3 영역을 지정해 그 안의 모든 돌을 즉시 제거하고, 3턴 동안 해당 영역에는 돌을 놓거나 효과를 적용할 수 없다.',count:1},
   {id:'s4_6',star:4,name:'연쇄 체인',type:'방해',tag:'즉시',effect:'chain',desc:'돌 하나를 지정한다. 해당 돌을 제거하고, 제거된 돌과 인접한 돌에게 효과가 전파된다. 이 과정이 무한히 연쇄되어 연결된 모든 돌을 제거한다. (대각선 제외, 굳힌 돌 제외)',count:1},
@@ -1681,6 +1681,15 @@ function drawBombIcon(ctx,cx,cy,size){
   ctx.fillStyle='#ffd54f';
   ctx.beginPath();ctx.arc(fuseX+size*0.06,fuseY-size*0.3,size*0.035,0,Math.PI*2);ctx.fill();
   ctx.restore();
+}
+// SVG 폭탄 아이콘 (보드 위 설치 표시 / 위치 선택 미리보기에 사용)
+const BOMB_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="28" cy="39" r="21" fill="#2b2b2b" stroke="#111" stroke-width="2"/><ellipse cx="20" cy="31" rx="7" ry="4" transform="rotate(-35 20 31)" fill="#fff" opacity=".22"/><rect x="37" y="13" width="10" height="9" rx="2" transform="rotate(40 42 17)" fill="#555" stroke="#111" stroke-width="1.5"/><path d="M47 14 Q54 9 51 4" fill="none" stroke="#8d6e63" stroke-width="3" stroke-linecap="round"/><path d="M51 -1l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" transform="translate(0 3)" fill="#ff9800"/><circle cx="51" cy="8" r="1.8" fill="#ffd54f"/></svg>';
+const BOMB_IMG=new Image();
+BOMB_IMG.onload=()=>{try{if(typeof drawBoard==='function'&&board)drawBoard();}catch(e){}};
+BOMB_IMG.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(BOMB_SVG);
+function drawBombSvg(ctx,cx,cy,size){
+  if(BOMB_IMG.complete&&BOMB_IMG.naturalWidth>0)ctx.drawImage(BOMB_IMG,cx-size/2,cy-size/2,size,size);
+  else drawBombIcon(ctx,cx,cy,size);
 }
 // ── 사파리 더블탭/핀치 확대 방지 ───────────────────────────
 // viewport 설정과 touch-action 만으로 안 막히는 경우가 있어 JS 로도 막는다.
@@ -2854,6 +2863,7 @@ const BS=15;let CELL_SIZE=34;
 //   ※ turnsLeft 감소는 반드시 endTurn() 하나에서만 처리 (온라인 이중 감소 버그 주의)
 // constructionMark: {key, forPlayer} — 공사 예고 (해당 플레이어 턴 시작 시 강제 이동)
 let board,fortified,traps,banCells,prophetCells,dangerMarks,constructionMark;
+let forcedConstr=null; // 공사 예고로 이동 중인 돌: {r,c,cells:[[r,c]...]}
 
 // exiledCells: {r+','+c: {turns}} — 왕따 (없는 취급, 승리 판정 제외, 효과 해제 시 5목 체크)
 // sanctuaryZones: [{r,c,turns}] — 보호구역 2×2 (진입/효과 불가)
@@ -3108,7 +3118,7 @@ function initGame(opts={}){
   applyPanelOrder();
   board=Array.from({length:BS},()=>new Array(BS).fill(0));
   fortified={};traps={};banCells={};prophetCells={};dangerMarks={}; // key -> turns remaining
-  constructionMark=null;exiledCells={};sanctuaryZones=[];voidZones=[];bombs=[];evadeEffect=null;
+  constructionMark=null;forcedConstr=null;exiledCells={};sanctuaryZones=[];voidZones=[];bombs=[];evadeEffect=null;
   boardHistory=[];currentPlayer=1;turnCount=1;phase='place';
   selectedCardIdx=null;clickState=null;extraPlace=0;cardUsedThisTurn=false;
   reserveNext={black:false,white:false};irrationalTurns={black:0,white:0};starCards={black:[],white:[]};
@@ -3443,7 +3453,7 @@ function drawBoard(){
     ctx.strokeStyle='rgba(183,28,28,0.5)';ctx.lineWidth=1.5;ctx.setLineDash([3,3]);
     const r0=b.size===2?b.r:b.r-1,c0=b.size===2?b.c:b.c-1;
     ctx.strokeRect(OFF+c0*CELL_SIZE-H,OFF+r0*CELL_SIZE-H,CELL_SIZE*b.size,CELL_SIZE*b.size);ctx.setLineDash([]);
-    const x=OFF+b.c*CELL_SIZE,y=OFF+b.r*CELL_SIZE;ctx.fillStyle='#b71c1c';ctx.font=`bold ${Math.round(CELL_SIZE*0.27)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('폭탄',x,y-CELL_SIZE*0.1);ctx.font=`${Math.round(CELL_SIZE*0.22)}px sans-serif`;ctx.fillStyle='rgba(183,28,28,0.8)';ctx.fillText(b.turns+'턴후',x,y+CELL_SIZE*0.22);});
+    const x=OFF+b.c*CELL_SIZE,y=OFF+b.r*CELL_SIZE;drawBombSvg(ctx,x,y-CELL_SIZE*0.1,CELL_SIZE*0.85);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`${Math.round(CELL_SIZE*0.22)}px sans-serif`;ctx.fillStyle='rgba(183,28,28,0.8)';ctx.fillText(b.turns+'턴후',x,y+CELL_SIZE*0.3);});
   for(let r=0;r<N;r++)for(let c=0;c<N;c++){
     const v=board[r][c];if(v===0)continue;
     const k=r+','+c,x=OFF+c*CELL_SIZE,y=OFF+r*CELL_SIZE,R=H-2;
@@ -3463,6 +3473,11 @@ function drawBoard(){
     ctx.fillStyle='#fff';ctx.font=`bold ${Math.round(CELL_SIZE*0.2)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,cx,by+h/2+0.5);};
   Object.keys(dangerMarks).forEach(k=>{const[r,c]=k.split(',').map(Number);badge(r,c,'위험','#c62828');});
   if(constructionMark){const[r,c]=constructionMark.key.split(',').map(Number);badge(r,c,'공사','#ef7d00');}
+  // 공사 예고 이동 중: 이동 가능한 인접 빈 칸을 주황색으로, 대상 돌에 '이동' 표식
+  if(forcedConstr){
+    forcedConstr.cells.forEach(([r,c])=>{const fx=OFF+c*CELL_SIZE-H,fy=OFF+r*CELL_SIZE-H;ctx.fillStyle='rgba(239,125,0,0.28)';ctx.fillRect(fx,fy,CELL_SIZE,CELL_SIZE);ctx.strokeStyle='rgba(239,125,0,0.95)';ctx.lineWidth=2;ctx.setLineDash([4,3]);ctx.strokeRect(fx+1,fy+1,CELL_SIZE-2,CELL_SIZE-2);ctx.setLineDash([]);});
+    badge(forcedConstr.r,forcedConstr.c,'이동','#ef7d00');
+  }
   if(phase==='place'&&hoverCell&&!pendingSelected){const{r,c}=hoverCell;if(board[r][c]===0&&!isCellBanned(r,c)){const x=OFF+c*CELL_SIZE,y=OFF+r*CELL_SIZE,R=H-2;ctx.beginPath();ctx.arc(x,y,R,0,Math.PI*2);ctx.fillStyle=currentPlayer===1?'rgba(0,0,0,0.2)':'rgba(255,255,255,0.3)';ctx.fill();}}
   if(pendingSelected){const{r,c}=pendingSelected;const x=OFF+c*CELL_SIZE,y=OFF+r*CELL_SIZE,R=H-2;ctx.beginPath();ctx.arc(x,y,R,0,Math.PI*2);ctx.fillStyle=currentPlayer===1?'rgba(0,0,0,0.33)':'rgba(255,255,255,0.52)';ctx.fill();ctx.strokeStyle=currentPlayer===1?'#333':'#ddd';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,R+2,0,Math.PI*2);ctx.stroke();}
   // ── 카드 선택 중 (스킬 사용 전) 범위 미리보기 ──
@@ -3773,7 +3788,7 @@ function drawBoard(){
       const r0=bsz===2?br:br-1,c0=bsz===2?bc:bc-1;
       ctx.strokeRect(OFF+c0*CELL_SIZE-H,OFF+r0*CELL_SIZE-H,CELL_SIZE*bsz,CELL_SIZE*bsz);ctx.setLineDash([]);
       // 선택 점에 폭탄 아이콘
-      drawBombIcon(ctx,OFF+bc*CELL_SIZE,OFF+br*CELL_SIZE,CELL_SIZE*0.55);
+      drawBombSvg(ctx,OFF+bc*CELL_SIZE,OFF+br*CELL_SIZE,CELL_SIZE*0.6);
     }else if(hoverCell){
       // 아직 선택 전 + 호버 중 → 호버 위치 범위 미리보기
       const{r:hr,c:hc}=hoverCell;
@@ -4044,7 +4059,7 @@ function confirmCardUse(){
     renderHand(pKey);  // 선택 중인 카드 시각적으로 dimmed
   }
 }
-function getEffInstr(e){const m={fortify:'내 돌을 클릭해 굳힙니다.',reserve:'자동으로 다음 턴 착수 2회.',prophet:'배치할 빈 칸을 클릭합니다.',danger_mark:'제거할 상대 돌을 클릭합니다.',replace:'자동 카드 1장 드로우.',cheat_s:'자동으로 상대 패 1장 확인.',construction:'강제 이동시킬 상대 돌을 클릭합니다.',ban_place:'착수 금지 지정할 빈 칸을 클릭합니다.',move_stone:'내 돌 클릭 → 이동할 빈 칸 클릭.',cell_clear:'효과 제거할 칸을 클릭합니다.',draw2:'자동 카드 2장 드로우.',trap:'함정 설치할 빈 칸을 클릭합니다.',remove:'제거할 돌을 클릭합니다.',cheat_m:'자동으로 상대 패 2장 확인.',card_exchange:'버릴 1성 카드를 선택합니다.',exile:'없는 취급할 돌을 클릭합니다.',rational_curse:'상대가 버릴 카드를 직접 고릅니다.',bomb_s:'폭탄 설치할 빈 칸을 클릭합니다.',split_h:'분열시킬 내 돌을 클릭합니다.',split_v:'분열시킬 내 돌을 클릭합니다.',sanctuary:'보호구역 좌상단을 클릭합니다.',self_destruct:'폭발시킬 내 돌을 클릭합니다.',extra_place:'배치할 빈 칸을 클릭합니다.',perfect_cheat:'상대 패에서 가져올 카드를 선택합니다.',unstable_two:'첫 번째 위치 클릭 → 두 번째 위치 클릭.',evade:'자동으로 회피 효과 발동.',double_mine:'지뢰 위치 클릭 × 2.',time_rewind:'자동으로 2턴 전 보드로 되돌립니다.',judges_eye:'제거할 카드를 선택합니다.',bomb_l:'폭탄 설치할 빈 칸을 클릭합니다.',area_swap:'첫 번째 2×2 좌상단 클릭 → 두 번째.',void_zone:'공허 중심 칸을 클릭합니다.',chain:'연쇄 시작 돌을 클릭합니다.',fate:'가져올 카드 2장을 선택합니다.',doomsday:'제거할 영역을 선택합니다.',irrational:'자동으로 상대 2턴 카드 사용 금지.',star1:'별 카드 수집! (+패 1장 드로우)',star2:'별 카드 수집! (+패 1장 드로우)',star3:'별 카드 수집! (+패 1장 드로우)',star4:'별 카드 수집! (+패 1장 드로우)',star5:'별 카드 수집! (+패 1장 드로우)',protect_order:'3×3 영역 좌상단을 클릭합니다.',blind:'자동으로 블라인드 효과 발동.'};return m[e]||'';}
+function getEffInstr(e){const m={fortify:'내 돌을 클릭해 굳힙니다.',reserve:'자동으로 다음 턴 착수 2회.',prophet:'배치할 빈 칸을 클릭합니다.',danger_mark:'제거할 상대 돌을 클릭합니다.',replace:'자동 카드 1장 드로우.',cheat_s:'자동으로 상대 패 1장 확인.',construction:'강제 이동시킬 상대 돌을 클릭합니다.',ban_place:'착수 금지 지정할 빈 칸을 클릭합니다.',move_stone:'내 돌 클릭 → 이동할 빈 칸 클릭.',cell_clear:'효과 제거할 칸을 클릭합니다.',draw2:'자동 카드 2장 드로우.',trap:'함정 설치할 빈 칸을 클릭합니다.',remove:'제거할 돌을 클릭합니다.',cheat_m:'자동으로 상대 패 2장 확인.',card_exchange:'버릴 1성 카드를 선택합니다.',exile:'없는 취급할 돌을 클릭합니다.',rational_curse:'상대가 버릴 카드를 직접 고릅니다.',bomb_s:'폭탄 설치할 빈 칸을 클릭합니다.',split_h:'분열시킬 내 돌을 클릭합니다.',split_v:'분열시킬 내 돌을 클릭합니다.',sanctuary:'보호구역 좌상단을 클릭합니다.',self_destruct:'폭발시킬 내 돌을 클릭합니다.',extra_place:'배치할 빈 칸을 클릭합니다.',perfect_cheat:'상대 패에서 가져올 카드를 선택합니다.',unstable_two:'첫 번째 위치 클릭 → 두 번째 위치 클릭.',evade:'자동으로 회피 효과 발동.',double_mine:'지뢰 위치 클릭 × 2.',time_rewind:'자동으로 2턴 전 보드로 되돌립니다.',judges_eye:'제거할 카드를 선택합니다.',bomb_l:'폭발시킬 빈 칸을 클릭합니다. (즉시 3×3 폭발)',area_swap:'첫 번째 2×2 좌상단 클릭 → 두 번째.',void_zone:'공허 중심 칸을 클릭합니다.',chain:'연쇄 시작 돌을 클릭합니다.',fate:'가져올 카드 2장을 선택합니다.',doomsday:'제거할 영역을 선택합니다.',irrational:'자동으로 상대 2턴 카드 사용 금지.',star1:'별 카드 수집! (+패 1장 드로우)',star2:'별 카드 수집! (+패 1장 드로우)',star3:'별 카드 수집! (+패 1장 드로우)',star4:'별 카드 수집! (+패 1장 드로우)',star5:'별 카드 수집! (+패 1장 드로우)',protect_order:'3×3 영역 좌상단을 클릭합니다.',blind:'자동으로 블라인드 효과 발동.'};return m[e]||'';}
 
 // ── Card animation ────────────────────────────────────
 function showCardAnim(card,cb){
@@ -4128,7 +4143,7 @@ function applyEffect(card){
     cell_clear:['any',1,(cs)=>{const k=cs[0][0]+','+cs[0][1];const[cr,cc]=cs[0];playSkillEffect('mark',[cr,cc,'#5aa8ff']);delete banCells[k];delete prophetCells[k];delete traps[k];delete dangerMarks[k];delete exiledCells[k];// [버그수정] 해당 칸에 있는 폭탄도 제거
 bombs=bombs.filter(b=>!(b.r===cr&&b.c===cc));setStatus('칸 방어!');endGoPlace();}],
     bomb_s:['empty',1,(cs)=>{bombs.push({r:cs[0][0],c:cs[0][1],size:2,owner:p,turns:2});playSkillEffect('bomb',[cs[0][0],cs[0][1],2]);setStatus('소형 폭탄!');endGoPlace();}],
-    bomb_l:['empty',1,(cs)=>{bombs.push({r:cs[0][0],c:cs[0][1],size:3,owner:p,turns:2});playSkillEffect('bomb',[cs[0][0],cs[0][1],3]);setStatus('대형 폭탄!');endGoPlace();}],
+    bomb_l:['empty',1,(cs)=>{const[br,bc]=cs[0];playSkillEffect('bomb',[br,bc,3]);explodeBombArea({r:br,c:bc,size:3});setStatus('대형 폭탄 폭발!');endGoPlace();}],
     // 분열(가로): 선택 돌 제거 후 좌우에 내 돌 배치. 상대 돌이 있는 방향은 건너뜀.
     split_h:['own',1,(cs)=>{
       const[r,c]=cs[0];
@@ -4712,29 +4727,16 @@ function endTurn(){
   [0,1].forEach(i=>{if(mergeSlots[prevKey][i]){hands[prevKey].push(mergeSlots[prevKey][i]);mergeSlots[prevKey][i]=null;}});
   ['bPlaceBtn','wPlaceBtn'].forEach(id=>{const e=document.getElementById(id);if(e){e.style.display='none';e.disabled=true;}});
   ['bUseCardBtn','wUseCardBtn'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none';});
-  if(constructionMark&&constructionMark.forPlayer===currentPlayer){const fk=constructionMark.key;constructionMark=null;const[fr,fc]=fk.split(',').map(Number);if(board[fr][fc]===currentPlayer){forceConstr(fr,fc);return;}}
   Object.entries(prophetCells).forEach(([k,info])=>{if(info.owner===currentPlayer){info.turnsLeft--;if(info.turnsLeft<=0){const[r,c]=k.split(',').map(Number);if(board[r][c]===0&&!isCellBanned(r,c)){board[r][c]=currentPlayer;if(checkWin(r,c,currentPlayer)){_lastWinCells=findWinCells(r,c,currentPlayer,board,BS,isExiled);showWin(currentPlayer,'예언자로 승리!');}}delete prophetCells[k];}}});
   // 폭탄 폭발: 설치된 폭탄의 turns가 0이 되면 범위 내 돌 전부 제거
   // bomb.size=2 → 2×2 범위(소형), size=3 → 3×3 범위(대형)
   const explodeNow=[];
   bombs=bombs.map(b=>({...b,turns:b.turns-1})).filter(b=>{if(b.turns<=0)explodeNow.push(b);return b.turns>0;});
-  explodeNow.forEach(b=>{
-    const range=b.size===2?[[0,0],[0,1],[1,0],[1,1]]:[[-1,-1],[-1,0],[-1,1],[0,-1],[0,0],[0,1],[1,-1],[1,0],[1,1]];
-    range.forEach(([dr,dc])=>{
-      const nr=b.r+dr,nc=b.c+dc;
-      if(nr>=0&&nr<BS&&nc>=0&&nc<BS&&!isFort(nr,nc)){
-        if(board[nr][nc]!==0){
-          const victim=board[nr][nc];
-          const delay=(Math.abs(dr)+Math.abs(dc))*40;
-          setTimeout(()=>showStoneRemoveEffect(nr,nc,victim),delay);
-        }
-        board[nr][nc]=0;
-        // [버그수정] 폭탄으로 제거된 칸의 exile 효과도 정리
-        delete exiledCells[nr+','+nc];
-      }
-    });
-    setStatus('폭탄 폭발!');
-  });
+  explodeNow.forEach(b=>{explodeBombArea(b);setStatus('폭탄 폭발!');});
+  // 공사 예고: 내 차례가 되면 지정된 돌을 인접한 빈 칸으로 반드시 이동 (온라인은 돌 주인의 화면에서 실행)
+  if(constructionMark&&constructionMark.forPlayer===currentPlayer&&!(isOnlineGame&&!isMyTurn())){
+    if(runConstruction(resumeTurnAfterForceConstr))return;
+  }
   if(reserveNext[newKey]){reserveNext[newKey]=false;extraPlace=1;dealCards(newKey,1);phase='place';showPlaceBtn(true);setStatus('예약 착수! 돌을 2개 놓을 수 있습니다.');}
   else{dealCards(newKey,1);showPlaceBtn(true);setStatus(`${currentPlayer===1?'흑':'백'}의 차례입니다. 판을 눌러 위치를 선택하거나 카드를 눌러 스킬을 사용하세요.`);}
   // 온라인: 내 턴이 끝나면 상태 push, 상대 차례엔 타이머 정지
@@ -4749,19 +4751,66 @@ function endTurn(){
   }
   startTimer();renderAll();
 }
-function forceConstr(fr,fc){
-  setStatus(`공사 예고! (${fr+1},${fc+1})의 돌을 인접 빈 칸으로 이동해야 합니다.`);
+// 폭탄 폭발 (범위 내 돌 제거, 굳힌 돌은 보호). size=2 → 2×2, size=3 → 3×3
+function explodeBombArea(b){
+  const range=b.size===2?[[0,0],[0,1],[1,0],[1,1]]:[[-1,-1],[-1,0],[-1,1],[0,-1],[0,0],[0,1],[1,-1],[1,0],[1,1]];
+  range.forEach(([dr,dc])=>{
+    const nr=b.r+dr,nc=b.c+dc;
+    if(nr>=0&&nr<BS&&nc>=0&&nc<BS&&!isFort(nr,nc)){
+      if(board[nr][nc]!==0){
+        const victim=board[nr][nc];
+        const delay=(Math.abs(dr)+Math.abs(dc))*40;
+        setTimeout(()=>showStoneRemoveEffect(nr,nc,victim),delay);
+      }
+      board[nr][nc]=0;
+      // 폭탄으로 제거된 칸의 exile 효과도 정리
+      delete exiledCells[nr+','+nc];
+    }
+  });
+}
+// 공사 예고 실행: 표식을 소모하고, 이동 가능한 빈 칸이 있으면 강제 이동 UI를 연다. 열었으면 true.
+function runConstruction(afterFn){
+  if(!constructionMark||constructionMark.forPlayer!==currentPlayer)return false;
+  const[fr,fc]=constructionMark.key.split(',').map(Number);
+  constructionMark=null;
+  if(board[fr][fc]!==currentPlayer)return false; // 돌이 이미 사라짐
+  const cells=[];
+  for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
+    if(!dr&&!dc)continue;
+    const nr=fr+dr,nc=fc+dc;
+    if(nr>=0&&nr<BS&&nc>=0&&nc<BS&&board[nr][nc]===0)cells.push([nr,nc]);
+  }
+  if(!cells.length){setStatus('공사 예고! 이동할 빈 칸이 없어 건너뜁니다.');return false;}
+  forceConstr(fr,fc,cells,afterFn);
+  return true;
+}
+function forceConstr(fr,fc,cells,afterFn){
+  forcedConstr={r:fr,c:fc,cells};
+  phase='place';selectedCardIdx=null;pendingSelected=null;
   showSkillConfirmBtn(false);
-  clickState={mode:'any',max:1,collected:[],callback:(cs)=>{
+  setStatus(`공사 예고! (${fr+1},${fc+1})의 돌을 주황색 칸 중 하나로 이동해야 합니다.`);
+  clickState={mode:'empty',max:1,collected:[],autoConfirm:true,moveRange:cells,moveFrom:[fr,fc],callback:(cs)=>{
     const[nr,nc]=cs[0];
-    if(board[nr][nc]!==0||Math.abs(nr-fr)>1||Math.abs(nc-fc)>1){setStatus('인접 빈 칸으로만!');forceConstr(fr,fc);return;}
     board[nr][nc]=board[fr][fc];board[fr][fc]=0;
-    if(isFort(fr,fc)){delete fortified[fr+','+fc];fortified[nr+','+nc]=4;}
-    clickState=null;showSkillConfirmBtn(false);
-    // 공사 예고 이동 완료 → 나머지 turnStart 처리 (endTurn에서 return으로 건너뜀)
-    resumeTurnAfterForceConstr();
+    if(isFort(fr,fc)){const left=fortified[fr+','+fc];delete fortified[fr+','+fc];fortified[nr+','+nc]=left;}
+    forcedConstr=null;clickState=null;showSkillConfirmBtn(false);
+    if(checkWin(nr,nc,currentPlayer)){_lastWinCells=findWinCells(nr,nc,currentPlayer,board,BS,isExiled);showWin(currentPlayer,'공사 이동으로 5목!');renderAll();return;}
+    renderAll();
+    if(afterFn)afterFn();
   }};
-  drawBoard();
+  renderAll();
+}
+// 온라인: 상대가 보낸 상태에서 내 돌에 공사 예고가 걸려 있으면 내 화면에서 강제 이동을 실행
+function maybeRunOnlineConstruction(){
+  if(!isOnlineGame||winnerDetermined||!isMyTurn())return false;
+  return runConstruction(finishOnlineConstr);
+}
+function finishOnlineConstr(){
+  forcedConstr=null;
+  phase='place';showPlaceBtn(true);
+  stopOppTimer();startTimer();renderAll();
+  setStatus('내 차례입니다. 판을 눌러 착수하거나 카드를 눌러 스킬을 사용하세요.');
+  onlineSyncAfterTurn();
 }
 function resumeTurnAfterForceConstr(){
   const newKey=currentKey();
@@ -4942,7 +4991,7 @@ function deserializeGameState(raw){
     blindTurns=s.blindTurns||0;winnerDetermined=s.winnerDetermined||false;
     gameNicknames=s.gameNicknames||gameNicknames;
     // 덱은 동기화하지 않음 (드로우 결과만 반영됨)
-    pendingSelected=null;selectedCardIdx=null;clickState=null;hoverCell=null;
+    pendingSelected=null;selectedCardIdx=null;clickState=null;hoverCell=null;forcedConstr=null;
   }catch(e){console.error('state parse error',e);}
 }
 
@@ -5293,6 +5342,7 @@ function startOnlineGame(code,role,blackNick,whiteNick,blackUid,whiteUid,resume)
       return;
     }
     renderAll();
+    if(maybeRunOnlineConstruction())return;
     if(isMyTurn()){
       stopOppTimer();
       startTimer();
@@ -5319,6 +5369,7 @@ function startOnlineGame(code,role,blackNick,whiteNick,blackUid,whiteUid,resume)
       const gv=g.val();if(!gv||!gv.data)return;
       deserializeGameState(gv.data);resizeBoard();renderAll();
       if(winnerDetermined)return;
+      if(maybeRunOnlineConstruction())return;
       if(isMyTurn()){stopOppTimer();startTimer();setStatus('내 차례입니다. 판을 눌러 착수하거나 카드를 눌러 스킬을 사용하세요.');showPlaceBtn(true);}
       else{clearInterval(timerInterval);setStatus('상대방의 차례입니다. 대기 중...');}
     });
@@ -5356,6 +5407,7 @@ function startOnlineGame(code,role,blackNick,whiteNick,blackUid,whiteUid,resume)
         return;
       }
       renderAll();
+      if(maybeRunOnlineConstruction())return;
       if(isMyTurn()){
         stopOppTimer();
         startTimer();
@@ -6852,7 +6904,7 @@ const TUT_STEPS=[
   {target:()=>document.getElementById('tutCard0'),text:'이건 당신의 패(카드)입니다. 카드를 눌러보세요.',
     onClick(){const el=document.getElementById('tutCard0');if(el)el.classList.add('selected');document.getElementById('tutUseCardBtn').style.display='';}},
   {target:()=>document.getElementById('tutUseCardBtn'),text:'선택한 카드의 능력을 사용하려면 이 버튼을 누르세요.',
-    onClick(){tutFlash('✦ 능력 발동!');const el=document.getElementById('tutCard0');if(el)el.remove();document.getElementById('tutUseCardBtn').style.display='none';}},
+    onClick(){tutFlash('능력 발동!');const el=document.getElementById('tutCard0');if(el)el.remove();document.getElementById('tutUseCardBtn').style.display='none';}},
   {target:()=>document.getElementById('tutCard1'),text:'이제 카드 합성을 배워볼게요. 같은 성급 카드를 눌러 선택해보세요.',
     onClick(){const el=document.getElementById('tutCard1');if(el)el.classList.add('selected');}},
   {target:()=>document.getElementById('tutMs0'),text:'선택한 카드를 합성 슬롯에 넣어보세요.',
@@ -6862,7 +6914,7 @@ const TUT_STEPS=[
   {target:()=>document.getElementById('tutMs1'),text:'두 번째 카드도 합성 슬롯에 넣어보세요.',
     onClick(){const c=TUT_CARDS_INIT[2];const slot=document.getElementById('tutMs1');slot.classList.add('filled');slot.textContent=c.name+' '+STAR_CHAR[c.star];const el=document.getElementById('tutCard2');if(el)el.remove();document.getElementById('tutMergeBtn').disabled=false;}},
   {target:()=>document.getElementById('tutMergeBtn'),text:'합성 버튼을 눌러 두 카드를 하나로 합쳐보세요!',
-    onClick(){tutFlash('✦ 합성 성공!');const s0=document.getElementById('tutMs0'),s1=document.getElementById('tutMs1');s0.className='merge-slot';s0.textContent='+';s1.className='merge-slot';s1.textContent='+';document.getElementById('tutMergeBtn').disabled=true;
+    onClick(){tutFlash('합성 성공!');const s0=document.getElementById('tutMs0'),s1=document.getElementById('tutMs1');s0.className='merge-slot';s0.textContent='+';s1.className='merge-slot';s1.textContent='+';document.getElementById('tutMergeBtn').disabled=true;
       const div=document.createElement('div');div.className='hand-card mine';div.innerHTML=tutCardHTML(TUT_MERGE_RESULT);document.getElementById('tutHandList').appendChild(div);}}
 ];
 function tutFlash(text){
