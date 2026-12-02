@@ -960,6 +960,8 @@ canvas#boardCanvas{display:block;touch-action:none;}
       <div class="classic-lobby-section">
         <div class="classic-lobby-section-title">내 방 만들기</div>
         <div id="clCreateArea">
+          <button class="menu-btn primary" id="clQuickBtn" onclick="quickMatch('classic')" style="width:100%;padding:12px;margin-bottom:8px;"><svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" style="vertical-align:-2px;margin-right:5px"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>빠른 게임 찾기</button>
+          <div id="clQuickStatus" style="display:none;align-items:center;justify-content:center;gap:7px;margin-bottom:8px;"><div class="loading-spinner" style="width:16px;height:16px;border-width:2.5px;"></div><span style="font-size:12px;color:var(--text3);">상대를 찾는 중...</span></div>
           <button class="menu-btn primary" id="clCreateRoomBtn" onclick="createClassicLobbyRoom()" style="padding:12px;">새 방 만들기 (흑돌)</button>
           <div class="classic-my-room-display" id="clMyRoomDisplay">
             <div style="font-size:12px;color:var(--text3);text-align:center;">방 코드 — 아래 코드를 공유하거나 대기실에서 입장 가능</div>
@@ -1276,6 +1278,8 @@ canvas#boardCanvas{display:block;touch-action:none;}
       <div class="online-section">
         <div class="online-section-title">방 만들기</div>
         <div id="lobbyCreateArea">
+          <button class="menu-btn primary" id="lobbyQuickBtn" onclick="quickMatch('strategic')" style="width:100%;padding:12px;margin-bottom:8px;"><svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" style="vertical-align:-2px;margin-right:5px"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>빠른 게임 찾기</button>
+          <div id="lobbyQuickStatus" style="display:none;align-items:center;justify-content:center;gap:7px;margin-bottom:8px;"><div class="loading-spinner" style="width:16px;height:16px;border-width:2.5px;"></div><span style="font-size:12px;color:var(--text3);">상대를 찾는 중...</span></div>
           <div style="display:flex;gap:7px;">
             <button class="menu-btn primary" style="flex:1;padding:12px;" onclick="createLobbyRoom()">새 방 만들기 (흑돌)</button>
           </div>
@@ -5057,6 +5061,7 @@ function startLobbyListener(){
 }
 
 function stopLobbyListener(){
+  quickStop();
   if(_lobbyRoomListener&&db){
     try{db.ref('rooms').off('value',_lobbyRoomListener);}catch(e){}
     _lobbyRoomListener=null;
@@ -5105,6 +5110,131 @@ function loadLobbyRooms(){
   });
 }
 
+
+// ── 빠른 게임 찾기 (전략적/클래식 대기실 공용) ─────────────────
+// 같은 모드의 대기 방이 있으면 바로 입장(서버에서 원자적으로 선점), 없으면 방을 만들고 기다린다.
+// 두 명이 동시에 눌러 각자 방을 만든 경우: 더 늦게 만든 쪽이 방을 접고 먼저 만든 방으로 입장한다.
+const QUICK_TIMEOUT=5*60*1000;
+let _quick=null; // {mode,startedAt,poll,busy,defecting,miss}
+function qIsClassicRoom(id,v){return !!(v.classic||(id&&String(id).startsWith('C')));}
+function qMyRoomId(mode){return mode==='classic'?_clLobbyRoomId:_lobbyMyRoomId;}
+function qCancelRoom(mode){if(mode==='classic')cancelClassicLobbyRoom();else cancelLobbyRoom();}
+function qUi(mode,on,msg){
+  const pre=mode==='classic'?'cl':'lobby';
+  const btn=document.getElementById(pre+'QuickBtn'),st=document.getElementById(pre+'QuickStatus');
+  if(btn)btn.disabled=!!on;
+  if(st){st.style.display=on?'flex':'none';const t=st.querySelector('span');if(t&&msg)t.textContent=msg;}
+}
+function quickStop(){
+  if(!_quick)return;
+  clearInterval(_quick.poll);
+  const m=_quick.mode;_quick=null;qUi(m,false);
+}
+function quickStopUnlessDefecting(){if(_quick&&_quick.defecting)return;quickStop();}
+async function findQuickRooms(mode,myCreatedAt,myId){
+  const snap=await db.ref('rooms').orderByChild('status').equalTo('waiting').once('value');
+  const list=[];
+  snap.forEach(c=>{
+    const v=c.val()||{};
+    if(Date.now()-(v.createdAt||0)>30*60*1000)return;
+    if(c.key===myId||isOwnRoom(v))return;
+    if(v.local||v.whiteNick||v.whiteUid||!v.blackNick)return;
+    if(qIsClassicRoom(c.key,v)!==(mode==='classic'))return;
+    if(myCreatedAt!=null){const ca=v.createdAt||0;if(!(ca<myCreatedAt||(ca===myCreatedAt&&c.key<myId)))return;}
+    list.push({id:c.key,...v});
+  });
+  list.sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)||(a.id<b.id?-1:1));
+  return list;
+}
+// 방 선점: whiteUid 트랜잭션으로 한 명만 성공. 성공하면 방 데이터를 돌려준다.
+async function claimQuickRoom(id){
+  const uid=currentUser.uid;
+  const res=await db.ref('rooms/'+id+'/whiteUid').transaction(cur=>cur?undefined:uid);
+  if(!res.committed)return null;
+  const room=(await db.ref('rooms/'+id).once('value')).val();
+  if(!room||!room.blackNick||(room.status!=='waiting'&&room.status!=='playing')){
+    // 선점하는 사이 방이 사라짐 → 트랜잭션이 만든 빈 노드 정리
+    db.ref('rooms/'+id).remove().catch(()=>{});
+    return null;
+  }
+  return room;
+}
+async function quickJoinClaimed(mode,code,room){
+  const myNick=currentUserData?currentUserData.nickname:'백';
+  const isC=mode==='classic';
+  if(isC){cRoomId=code;cMyRole='white';stopClassicLobbyListener();}
+  else{onlineRoomId=code;onlineMyRole='white';stopLobbyListener();}
+  await db.ref('rooms/'+code+'/whiteNick').set(myNick); // 방장 쪽 리스너가 이걸 보고 게임을 시작한다
+  db.ref('rooms/'+code+'/status').on('value',s=>{
+    if(s.val()!=='playing')return;
+    setTimeout(()=>{
+      if(isC)startClassicOnlineGame(code,'white',room.blackNick,myNick,room.blackUid||null,null);
+      else startOnlineGame(code,'white',room.blackNick,myNick,room.blackUid||null,null);
+    },400);
+  });
+}
+async function quickTryJoin(mode,list){
+  for(const r of list.slice(0,3)){
+    const room=await claimQuickRoom(r.id);
+    if(room){await quickJoinClaimed(mode,r.id,room);return true;}
+  }
+  return false;
+}
+function quickCreate(mode){
+  qUi(mode,true,'방을 만들고 상대를 기다리는 중...');
+  if(mode==='classic')createClassicLobbyRoom();else createLobbyRoom();
+  if(_quick){_quick.miss=0;clearInterval(_quick.poll);_quick.poll=setInterval(quickTick,3000);}
+}
+async function quickMatch(mode){
+  if(_quick)return;
+  if(!currentUser||(currentUserData&&currentUserData.isGuest)){alert('빠른 게임은 로그인 후 이용할 수 있습니다.');return;}
+  if(!db){alert('Firebase 초기화 실패');return;}
+  if(qMyRoomId(mode)){alert('이미 방을 만들었습니다. 방을 취소한 뒤 이용해주세요.');return;}
+  _quick={mode,startedAt:Date.now(),poll:null,busy:false,defecting:false,miss:0};
+  qUi(mode,true,'상대를 찾는 중...');
+  try{
+    const list=await findQuickRooms(mode);
+    if(!_quick)return; // 찾는 도중 취소/이탈
+    if(await quickTryJoin(mode,list))return;
+    if(!_quick)return;
+    quickCreate(mode);
+  }catch(e){
+    quickStop();
+    alert('빠른 게임 찾기 실패: '+e.message);
+  }
+}
+// 방을 만들고 기다리는 동안 3초마다: 시간 초과 / 더 먼저 만들어진 방이 있으면 그쪽으로 이동
+async function quickTick(){
+  const q=_quick;
+  if(!q||q.busy)return;
+  const mode=q.mode,myId=qMyRoomId(mode);
+  if(!myId){quickStop();return;} // 방이 취소되었거나 게임이 시작됨
+  if(Date.now()-q.startedAt>QUICK_TIMEOUT){
+    qCancelRoom(mode);quickStop();
+    alert('상대를 찾지 못했어요. 잠시 후 다시 시도해주세요.');
+    return;
+  }
+  q.busy=true;
+  try{
+    const mine=(await db.ref('rooms/'+myId).once('value')).val();
+    if(!_quick)return;
+    if(!mine){ // 방 생성 실패 등으로 내 방이 없음
+      if(++q.miss>=3){qCancelRoom(mode);quickStop();alert('방을 만들지 못했어요. 다시 시도해주세요.');}
+      return;
+    }
+    q.miss=0;
+    if(mine.whiteNick||mine.whiteUid)return; // 이미 상대가 들어옴 → 정상 시작 흐름에 맡김
+    const list=await findQuickRooms(mode,mine.createdAt||0,myId);
+    if(!_quick||!list.length)return;
+    q.defecting=true;
+    qCancelRoom(mode); // 내 방을 접고
+    const ok=await quickTryJoin(mode,list); // 먼저 만들어진 방으로 입장
+    if(ok)return;
+    if(_quick){_quick.defecting=false;quickCreate(mode);} // 실패하면 다시 방을 만들어 기다림
+  }catch(e){console.warn('quick tick',e);}
+  finally{if(_quick){_quick.busy=false;_quick.defecting=false;}}
+}
+
 function createLobbyRoom(){
   if(currentUserData&&currentUserData.isGuest){alert('게스트 모드에서는 방을 만들 수 없습니다. 로그인 후 이용해주세요.');return;}
   if(!db){alert('Firebase 초기화 실패');return;}
@@ -5148,6 +5278,7 @@ function createLobbyRoom(){
 
 function cancelLobbyRoom(){
   if(!_lobbyMyRoomId||!db)return;
+  quickStopUnlessDefecting();
   db.ref('rooms/'+_lobbyMyRoomId).off();
   db.ref('rooms/'+_lobbyMyRoomId+'/status').set('cancelled').catch(()=>{});
   db.ref('rooms/'+_lobbyMyRoomId).remove().catch(()=>{});
@@ -6420,6 +6551,7 @@ function startClassicLobbyListener(){
 }
 
 function stopClassicLobbyListener(){
+  quickStop();
   if(_clLobbyListener&&db){
     try{db.ref('rooms').off('value',_clLobbyListener);}catch(e){}
     _clLobbyListener=null;
@@ -6505,6 +6637,7 @@ function createClassicLobbyRoom(){
 
 function cancelClassicLobbyRoom(){
   if(!_clLobbyRoomId||!db)return;
+  quickStopUnlessDefecting();
   db.ref('rooms/'+_clLobbyRoomId).off();
   db.ref('rooms/'+_clLobbyRoomId+'/status').set('cancelled').catch(()=>{});
   db.ref('rooms/'+_clLobbyRoomId).remove().catch(()=>{});
