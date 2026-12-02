@@ -1277,11 +1277,7 @@ canvas#boardCanvas{display:block;touch-action:none;}
         <div class="online-section-title">방 만들기</div>
         <div id="lobbyCreateArea">
           <div style="display:flex;gap:7px;">
-            <select id="lobbyGameType" style="flex:1;padding:10px;border:1.5px solid var(--border2);border-radius:8px;font-size:13px;font-weight:600;color:var(--text);background:var(--ui-bg);outline:none;">
-              <option value="strategic">전략적 오목</option>
-              <option value="classic">클래식 오목</option>
-            </select>
-            <button class="menu-btn primary" style="flex:1;padding:10px;" onclick="createLobbyRoom()">방 만들기</button>
+            <button class="menu-btn primary" style="flex:1;padding:12px;" onclick="createLobbyRoom()">새 방 만들기 (흑돌)</button>
           </div>
           <div id="lobbyMyRoomDisplay" style="display:none;flex-direction:column;gap:7px;align-items:center;">
             <div style="font-size:12px;color:var(--text3);">방이 열렸습니다 — 상대방 입장 대기 중...</div>
@@ -2173,14 +2169,16 @@ function renderMenuCards(){
       const u=currentUserData;
       if(!u||u.isGuest){st.innerHTML='<h4>내 전적</h4><div class="mic-desc">로그인하면 전적이 기록돼요. 위쪽 프로필을 눌러 로그인해보세요.</div>';return;}
       const w=u.wins||0,l=u.losses||0,n=w+l,r=n?Math.round(w/n*100):0;
-      let rkHtml;
-      if(!isPlaced(u)){
-        const pg=placeCount(u);
-        rkHtml='<h4>내 랭크</h4><div class="rank-row"><div class="rank-name" style="color:var(--text2)">배치고사 진행 중</div><div class="rank-pts">'+pg+' / '+PLACEMENT_GAMES+'</div></div><div class="mic-bar" style="margin-top:0"><i style="width:'+(pg/PLACEMENT_GAMES*100)+'%;background:#9aa0a6"></i></div><div class="rank-bar-label"><span>'+PLACEMENT_GAMES+'판을 모두 마치면 티어가 공개돼요</span><span></span></div><div style="height:14px"></div>';
-      }else{
-        const rk=rankInfo(u.rp);
-        rkHtml='<h4>내 랭크</h4><div class="rank-row"><div class="rank-name" style="color:'+rk.color+'">'+rk.name+'</div><div class="rank-pts">'+rk.rp+' RP</div></div><div class="mic-bar" style="margin-top:0"><i style="width:'+rk.pct+'%;background:'+rk.color+'"></i></div><div class="rank-bar-label"><span>'+rk.into+' / '+RANK_STEP+'</span><span>'+(rk.isMax?'최고 티어':'다음: '+rk.next)+'</span></div><div style="height:14px"></div>';
-      }
+      const rkBlock=(mode)=>{
+        const m=rkm(mode);
+        if(!isPlaced(u,mode)){
+          const pg=placeCount(u,mode);
+          return '<div class="rank-row"><div class="rank-name" style="color:var(--text2)">'+m.label+' · 배치고사 중</div><div class="rank-pts">'+pg+' / '+PLACEMENT_GAMES+'</div></div><div class="mic-bar" style="margin-top:0"><i style="width:'+(pg/PLACEMENT_GAMES*100)+'%;background:#9aa0a6"></i></div><div class="rank-bar-label"><span>'+PLACEMENT_GAMES+'판을 모두 마치면 티어가 공개돼요</span><span></span></div><div style="height:12px"></div>';
+        }
+        const rk=rankInfo(userRp(u,mode));
+        return '<div class="rank-row"><div class="rank-name" style="color:'+rk.color+'">'+m.label+' · '+rk.name+'</div><div class="rank-pts">'+rk.rp+' RP</div></div><div class="mic-bar" style="margin-top:0"><i style="width:'+rk.pct+'%;background:'+rk.color+'"></i></div><div class="rank-bar-label"><span>'+rk.into+' / '+RANK_STEP+'</span><span>'+(rk.isMax?'최고 티어':'다음: '+rk.next)+'</span></div><div style="height:12px"></div>';
+      };
+      const rkHtml='<h4>내 랭크</h4>'+rkBlock('strategic')+rkBlock('classic');
       st.innerHTML=rkHtml+'<h4>내 전적</h4><div class="mic-stats"><div><b>'+n+'</b><span>전체</span></div><div><b>'+w+'</b><span>승</span></div><div><b>'+l+'</b><span>패</span></div><div><b>'+r+'%</b><span>승률</span></div></div><div class="mic-bar"><i style="width:'+r+'%"></i></div>';
     }
   }catch(e){}
@@ -2190,7 +2188,7 @@ function showMenuWithUser(){
   const nick=currentUserData.nickname||'?';
   document.getElementById('menuAvatar').textContent=nick.charAt(0).toUpperCase();
   document.getElementById('menuNickname').textContent=nick;
-  document.getElementById('menuRecord').innerHTML=(currentUserData.isGuest?'':rankBadgeHtml(currentUserData))+' 승 '+(currentUserData.wins||0)+' / 패 '+(currentUserData.losses||0);
+  document.getElementById('menuRecord').innerHTML=(currentUserData.isGuest?'':rankBadgesBoth(currentUserData))+' 승 '+(currentUserData.wins||0)+' / 패 '+(currentUserData.losses||0);
   renderMenuCards();
   // 설정 페이지 정보 채우기
   const sn=document.getElementById('settingsNickname');if(sn)sn.textContent=nick;
@@ -2348,8 +2346,15 @@ const RANK_TIERS=[
   {name:'다이아',color:'#3d8bfd'},
   {name:'마스터',color:'#9b59d0'}
 ];
-function placeCount(u){return Math.min(PLACEMENT_GAMES,(u&&u.placeGames)||0);}
-function isPlaced(u){return placeCount(u)>=PLACEMENT_GAMES;}
+// 모드별 랭크: 전략적=rp/placeGames, 클래식=crp/cPlaceGames (서로 완전히 별개)
+const RANK_MODES={
+  strategic:{label:'전략적',short:'전략',rp:'rp',pg:'placeGames'},
+  classic:{label:'클래식',short:'클래식',rp:'crp',pg:'cPlaceGames'}
+};
+function rkm(mode){return RANK_MODES[mode]||RANK_MODES.strategic;}
+function userRp(u,mode){return (u&&u[rkm(mode).rp])||0;}
+function placeCount(u,mode){return Math.min(PLACEMENT_GAMES,(u&&u[rkm(mode).pg])||0);}
+function isPlaced(u,mode){return placeCount(u,mode)>=PLACEMENT_GAMES;}
 function rankInfo(rp){
   rp=Math.max(0,Math.floor(rp||0));
   const last=RANK_TIERS.length-1;
@@ -2359,12 +2364,18 @@ function rankInfo(rp){
   const into=rp-idx*RANK_STEP;
   return {rp,idx,name:t.name,color:t.color,isMax,into,pct:isMax?100:Math.round(into/RANK_STEP*100),next:isMax?null:RANK_TIERS[idx+1].name};
 }
-// u: 유저 데이터. 배치 전에는 티어/점수 대신 진행도만 보여준다.
-function rankBadgeHtml(u){
-  if(!isPlaced(u))return '<span class="rank-badge" style="background:#9aa0a6">배치 '+placeCount(u)+'/'+PLACEMENT_GAMES+'</span>';
-  const r=rankInfo(u.rp);return '<span class="rank-badge" style="background:'+r.color+'">'+r.name+'</span>';
+// 배치 전에는 티어/점수 대신 진행도만 보여준다.
+function rankBadgeHtml(u,mode){
+  const m=rkm(mode);
+  if(!isPlaced(u,mode))return '<span class="rank-badge" style="background:#9aa0a6">'+m.short+' 배치 '+placeCount(u,mode)+'/'+PLACEMENT_GAMES+'</span>';
+  const r=rankInfo(userRp(u,mode));return '<span class="rank-badge" style="background:'+r.color+'">'+m.short+' '+r.name+'</span>';
 }
-function rankPtsText(u){return isPlaced(u)?' · '+(u.rp||0)+' RP':'';}
+function rankBadgesBoth(u){return rankBadgeHtml(u,'strategic')+rankBadgeHtml(u,'classic');}
+function rankPtsText(u){
+  const parts=[];
+  ['strategic','classic'].forEach(m=>{if(isPlaced(u,m))parts.push(rkm(m).short+' '+userRp(u,m));});
+  return parts.length?' · '+parts.join(' / ')+' RP':'';
+}
 function randRankDelta(){return RANK_MIN_GAIN+Math.floor(Math.random()*(RANK_MAX_GAIN-RANK_MIN_GAIN+1));}
 function showRankToast(html,cls,ms){
   try{
@@ -2380,46 +2391,51 @@ function showRankToast(html,cls,ms){
 function applyRankBorders(){
   try{
     const u=currentUserData;
-    const on=!!(u&&!u.isGuest&&currentUser&&isPlaced(u));
-    const c=on?rankInfo(u.rp).color:null;
-    [['playStrategicBtn'],['playClassicBtn'],['topProfile']].forEach(([id])=>{
+    const ok=!!(u&&!u.isGuest&&currentUser);
+    const col=m=>(ok&&isPlaced(u,m))?rankInfo(userRp(u,m)).color:null;
+    const cs=col('strategic'),cc=col('classic');
+    // 프로필: 두 모드 중 더 높은 티어 색
+    let cp=null;
+    if(cs&&cc)cp=userRp(u,'strategic')>=userRp(u,'classic')?cs:cc;else cp=cs||cc;
+    [['playStrategicBtn',cs],['playClassicBtn',cc],['topProfile',cp]].forEach(([id,c])=>{
       const el=document.getElementById(id);if(!el)return;
       if(c){el.style.border='3px solid '+c;el.style.boxShadow='0 0 10px '+c+'88';}
       else{el.style.border='';el.style.boxShadow='';}
     });
   }catch(e){}
 }
-async function recordResult(isWin){
+async function recordResult(isWin,mode){
+  mode=mode==='classic'?'classic':'strategic';
   if(!currentUser||!currentUserData)return;
   const f=isWin?'wins':'losses';
   const v=(currentUserData[f]||0)+1;
   await db.ref('users/'+currentUser.uid+'/'+f).set(v);
   currentUserData[f]=v;
-  // 랭크 반영 (0 미만으로는 내려가지 않음)
+  // 랭크 반영 (모드별, 0 미만으로는 내려가지 않음)
   try{
-    const uid=currentUser.uid;
-    const before=currentUserData.rp||0;
-    const pg=placeCount(currentUserData);
+    const uid=currentUser.uid,m=rkm(mode);
+    const before=userRp(currentUserData,mode);
+    const pg=placeCount(currentUserData,mode);
     const inPlacement=pg<PLACEMENT_GAMES;
     const base=randRankDelta();
     const delta=isWin?(inPlacement?PLACEMENT_WIN_MULT*base:base):-base;
     const after=Math.max(0,before+delta);
     const upd={};
-    upd['users/'+uid+'/rp']=after;
-    if(inPlacement)upd['users/'+uid+'/placeGames']=pg+1;
+    upd['users/'+uid+'/'+m.rp]=after;
+    if(inPlacement)upd['users/'+uid+'/'+m.pg]=pg+1;
     await db.ref().update(upd);
-    currentUserData.rp=after;
+    currentUserData[m.rp]=after;
     if(inPlacement){
-      currentUserData.placeGames=pg+1;
+      currentUserData[m.pg]=pg+1;
       if(pg+1>=PLACEMENT_GAMES){
         const r=rankInfo(after);
-        showRankToast('배치 완료! 당신의 티어는 <b style="color:'+r.color+'">'+r.name+'</b> · '+r.rp+' RP','up',5000);
+        showRankToast(m.label+' 배치 완료! 당신의 티어는 <b style="color:'+r.color+'">'+r.name+'</b> · '+r.rp+' RP','up',5000);
       }else{
-        showRankToast('배치고사 <b>'+(pg+1)+'/'+PLACEMENT_GAMES+'</b> 완료','neutral',2800);
+        showRankToast(m.label+' 배치고사 <b>'+(pg+1)+'/'+PLACEMENT_GAMES+'</b> 완료','neutral',2800);
       }
     }else{
       const r=rankInfo(after);
-      showRankToast('<b>'+(after-before>=0?'+':'')+(after-before)+' RP</b> · '+r.name+' '+r.rp+'P',(after-before>=0?'up':'down'),2800);
+      showRankToast(m.label+' <b>'+(after-before>=0?'+':'')+(after-before)+' RP</b> · '+r.name+' '+r.rp+'P',(after-before>=0?'up':'down'),2800);
     }
   }catch(e){console.warn('rank update failed',e);}
   try{showMenuWithUser();}catch(e){}
@@ -2464,7 +2480,7 @@ async function loadFriendsList(){
       <div class="friend-item">
         <div class="friend-avatar">${(data.nickname||'?').charAt(0).toUpperCase()}</div>
         <div style="flex:1;min-width:0;">
-          <div class="friend-name">${escHtml(data.nickname||'?')}${rankBadgeHtml(data)}</div>
+          <div class="friend-name">${escHtml(data.nickname||'?')}${rankBadgesBoth(data)}</div>
           <div class="friend-record">승 ${data.wins||0} / 패 ${data.losses||0}${rankPtsText(data)}</div>
         </div>
         <div class="friend-actions">
@@ -2546,7 +2562,7 @@ async function searchFriend(){
       <div class="friend-item">
         <div class="friend-avatar">${(udata.nickname||'?').charAt(0).toUpperCase()}</div>
         <div style="flex:1;min-width:0;">
-          <div class="friend-name">${escHtml(udata.nickname||'?')}${rankBadgeHtml(udata)}</div>
+          <div class="friend-name">${escHtml(udata.nickname||'?')}${rankBadgesBoth(udata)}</div>
           <div class="friend-record">@${escHtml(q)} · 승 ${udata.wins||0} / 패 ${udata.losses||0}${rankPtsText(udata)}</div>
         </div>
         <div class="friend-actions">${actionBtn}</div>
@@ -5049,6 +5065,7 @@ function loadLobbyRooms(){
       // 내가 만든 방 제외
       if(c.key===_lobbyMyRoomId)return;
       if(v.blackUid&&currentUser&&v.blackUid===currentUser.uid)return;
+      if(v.classic||(c.key&&c.key.startsWith('C')))return; // 클래식 방은 클래식 대기실에서만 표시
       rooms.push({id:c.key,...v});
     });
     if(rooms.length===0){
@@ -5081,9 +5098,9 @@ function createLobbyRoom(){
   if(currentUserData&&currentUserData.isGuest){alert('게스트 모드에서는 방을 만들 수 없습니다. 로그인 후 이용해주세요.');return;}
   if(!db){alert('Firebase 초기화 실패');return;}
   if(_lobbyMyRoomId){alert('이미 방을 만들었습니다.');return;}
-  const gameType=document.getElementById('lobbyGameType').value;
-  const isClassic=gameType==='classic';
-  const code=isClassic?'C'+genCode():genCode();
+  const gameType='strategic'; // 전략적 오목 대기실에서는 전략적 방만 만들 수 있다
+  const isClassic=false;
+  const code=genCode();
   _lobbyMyRoomId=code;
   _lobbyMyRoomType=gameType;
   const myNick=currentUserData?currentUserData.nickname:'흑';
@@ -5840,7 +5857,7 @@ function cShowWin(player){
   }else{
     document.getElementById('cWinDesc').textContent='5개를 연속으로 놓아 승리!';
   }
-  if(cIsOnline&&currentUser){const myP=cMyRole==='black'?1:2;recordResult(player===myP);}
+  if(cIsOnline&&currentUser){const myP=cMyRole==='black'?1:2;recordResult(player===myP,'classic');}
   // 승리 돌 좌표 구하기
   const {r,c}=cLastMove||{r:0,c:0};
   cWinStones=cGetWinStones(r,c,player,cBoard);
@@ -5959,7 +5976,7 @@ function cDoSurrender(){
     db.ref('rooms/'+cRoomId+'/cSurrender').set({by:cMyRole,ts:Date.now()});
   }
   // 전적 처리
-  if(cIsOnline&&currentUser){recordResult(false);}
+  if(cIsOnline&&currentUser){recordResult(false,'classic');}
   // 승리창 (이펙트 없이 바로)
   cWinnerDetermined=true;
   if(cIsOnline)clearResume();
@@ -6555,7 +6572,7 @@ function startClassicOnlineGame(code,role,blackNick,whiteNick,blackUid,whiteUid,
     const myPlayer=role==='black'?1:2;
     const myName=role==='black'?cNicknames.black:cNicknames.white;
     const oppName=role==='black'?cNicknames.white:cNicknames.black;
-    if(currentUser)recordResult(true);
+    if(currentUser)recordResult(true,'classic');
     cWinnerDetermined=true;clearResume();
     clearInterval(cTimerInterval);clearInterval(cOppTimerInterval);
     document.getElementById('cWinTitle').textContent=myName+' 승리!';
@@ -6602,7 +6619,7 @@ function startClassicOnlineGame(code,role,blackNick,whiteNick,blackUid,whiteUid,
         document.getElementById('cWinDesc').textContent='5개를 연속으로 놓아 승리!';
         document.getElementById('cWinOverlay').classList.add('show');
         clearResume();
-        if(currentUser){const myP=cMyRole==='black'?1:2;recordResult(wp===myP);}
+        if(currentUser){const myP=cMyRole==='black'?1:2;recordResult(wp===myP,'classic');}
       }
       return;
     }
