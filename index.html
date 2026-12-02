@@ -2188,7 +2188,7 @@ function showMenuWithUser(){
   const nick=currentUserData.nickname||'?';
   document.getElementById('menuAvatar').textContent=nick.charAt(0).toUpperCase();
   document.getElementById('menuNickname').textContent=nick;
-  document.getElementById('menuRecord').innerHTML=(currentUserData.isGuest?'':rankBadgesBoth(currentUserData))+' 승 '+(currentUserData.wins||0)+' / 패 '+(currentUserData.losses||0);
+  document.getElementById('menuRecord').innerHTML=(currentUserData.isGuest?'':rankBestBadgeHtml(currentUserData))+' 승 '+(currentUserData.wins||0)+' / 패 '+(currentUserData.losses||0);
   renderMenuCards();
   // 설정 페이지 정보 채우기
   const sn=document.getElementById('settingsNickname');if(sn)sn.textContent=nick;
@@ -2369,6 +2369,17 @@ function rankBadgeHtml(u,mode){
   const m=rkm(mode);
   if(!isPlaced(u,mode))return '<span class="rank-badge" style="background:#9aa0a6">'+m.short+' 배치 '+placeCount(u,mode)+'/'+PLACEMENT_GAMES+'</span>';
   const r=rankInfo(userRp(u,mode));return '<span class="rank-badge" style="background:'+r.color+'">'+m.short+' '+r.name+'</span>';
+}
+// 프로필용: 두 모드 중 더 높은 티어 하나만 (둘 다 배치 전이면 배치를 더 진행한 쪽의 진행도)
+function rankBestBadgeHtml(u){
+  const placed=['strategic','classic'].filter(m=>isPlaced(u,m));
+  if(placed.length){
+    const best=placed.reduce((x,y)=>userRp(u,y)>userRp(u,x)?y:x);
+    const r=rankInfo(userRp(u,best));
+    return '<span class="rank-badge" style="background:'+r.color+'">'+r.name+'</span>';
+  }
+  const m=placeCount(u,'classic')>placeCount(u,'strategic')?'classic':'strategic';
+  return '<span class="rank-badge" style="background:#9aa0a6">배치 '+placeCount(u,m)+'/'+PLACEMENT_GAMES+'</span>';
 }
 function rankBadgesBoth(u){return rankBadgeHtml(u,'strategic')+rankBadgeHtml(u,'classic');}
 function rankPtsText(u){
